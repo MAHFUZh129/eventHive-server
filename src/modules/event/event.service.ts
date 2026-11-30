@@ -85,7 +85,6 @@ const updateEvent = async (id: number, payLoad: any, userId: number) => {
         "price"
     ]
 
-
     const fields = Object.keys(payLoad)
     if (fields.length === 0) {
         throw new AppError(400, "Request body cannot be empty")
@@ -112,12 +111,39 @@ const updateEvent = async (id: number, payLoad: any, userId: number) => {
         throw new AppError(403, "You are not the owner of this event")
     }
 
+    let availableSeats
+    if (payLoad.total_seats !== undefined) {
+
+        const soldResult = await pool.query(`
+                   SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+                   FROM bookings
+                   WHERE event_id = $1
+                   AND status = 'confirmed'
+                   `, [id])
+
+        const sold = Number(soldResult.rows[0].sold)
+
+        availableSeats = payLoad.total_seats - sold
+
+        if (availableSeats < 0) {
+            throw new AppError(400, "Total seats cannot be less than sold tickets")
+        }
+    }
+
+
     const updateFields: string[] = []
     const values: any[] = []
 
     for (const field of fields) {
         values.push(payLoad[field])
         updateFields.push(`${field}=$${values.length}`)
+    }
+
+
+    if (availableSeats !== undefined) {
+        values.push(availableSeats)
+
+        updateFields.push(`available_seats = $${values.length}`)
     }
 
     values.push(id)
@@ -129,7 +155,9 @@ const updateEvent = async (id: number, payLoad: any, userId: number) => {
         WHERE id =$${values.length}
         RETURNING *
        `, values)
-    
+
+
+
 
 
     return updateEvent.rows[0]
