@@ -6,5 +6,6 @@ const router = Router()
 
 router.post('/', auth('attendee', 'organizer'), bookingController.bookEvent)
 router.get('/', auth(), bookingController.getUserBookings)
+router.patch('/:id/cancel', auth(), bookingController.cancelOwnBooking)
 
 export const bookingRoute = router
