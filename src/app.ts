@@ -11,7 +11,6 @@ app.use(express.json())
 
 //* Routes
 app.use('/api/v1/auth', authRoute)
-app.use('/api/v1/auth', authRoute)
 app.use('/api/v1/events', eventRoute)
 
 
