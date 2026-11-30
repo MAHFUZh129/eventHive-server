@@ -24,9 +24,20 @@ const createTableQuery = `
       organizer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
-      )
+      );
+
+     CREATE TABLE bookings (
+     id SERIAL PRIMARY KEY,
+     event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+     attendee_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     tickets_booked INT NOT NULL CHECK (tickets_booked > 0),
+     total_price DECIMAL(10, 2) NOT NULL,
+     status VARCHAR(25) NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed',  'cancelled')),
+     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+     );
 `
- 
+
 
 
 const initDB = async () => {

@@ -1,9 +1,9 @@
 import pool from "../../config/db"
+import { AppError } from "../../utils/appError"
 import type { IEvent } from "./event.interface"
 
 const createEvent = async (payLoad: IEvent, organizer_id: number) => {
 
-    // console.log('From CreateEvent',payLoad);
     const { title, description, category, date, location, total_seats, price, available_seats } = payLoad
 
     const result = await pool.query(`
@@ -40,7 +40,105 @@ const getAllEvent = async (search?: string) => {
 
 }
 
+
+const getSingleEvent = async (id: number) => {
+
+
+    const result = await pool.query(`
+        SELECT events.*,
+         users.id AS organizer_user_id,
+         users.name AS organizer_name,
+         users.email AS organizer_email
+        FROM events JOIN users
+        ON events.organizer_id=users.id
+        WHERE events.id= $1
+        `, [id])
+
+    const event = result.rows[0]
+
+    const { organizer_user_id, organizer_name, organizer_email, created_at, updated_at, ...eventData } = event
+
+
+    return {
+        ...eventData,
+        organizer: {
+            id: organizer_user_id,
+            name: organizer_name,
+            email: organizer_email
+        },
+        created_at,
+        updated_at
+    }
+}
+
+
+
+const updateEvent = async (id: number, payLoad: any, userId: number) => {
+
+    const allowedFields = [
+        "title",
+        "description",
+        "category",
+        "date",
+        "location",
+        "total_seats",
+        "price"
+    ]
+
+
+    const fields = Object.keys(payLoad)
+    if (fields.length === 0) {
+        throw new AppError(400, "Request body cannot be empty")
+    }
+
+    const invalidFeilds = fields.filter((f) => !allowedFields.includes(f))
+
+    if (invalidFeilds.length > 0) {
+        throw new AppError(400, "Invalid update fields")
+    }
+
+    const result = await pool.query(`
+    SELECT* FROM events
+    WHERE id=$1
+    `, [id])
+
+    if (result.rows.length === 0) {
+        throw new AppError(404, "Event Not Found")
+    }
+
+    const event = result.rows[0]
+
+    if ((event.organizer_id) !== userId) {
+        throw new AppError(403, "You are not the owner of this event")
+    }
+
+    const updateFields: string[] = []
+    const values: any[] = []
+
+    for (const field of fields) {
+        values.push(payLoad[field])
+        updateFields.push(`${field}=$${values.length}`)
+    }
+
+    values.push(id)
+
+    const updateEvent = await pool.query(`
+        UPDATE events
+        SET ${updateFields.join(', ')},
+             updated_at = NOW()
+        WHERE id =$${values.length}
+        RETURNING *
+       `, values)
+    
+
+
+    return updateEvent.rows[0]
+
+}
+
 export const eventService = {
     createEvent,
-    getAllEvent
+    getAllEvent,
+    getSingleEvent,
+    updateEvent
 }
