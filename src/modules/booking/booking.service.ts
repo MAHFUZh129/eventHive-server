@@ -50,33 +50,44 @@ const bookEvent = async (payload: IBooking, userId: number) => {
     return result.rows[0]
 }
 
-const getUserBookings=async(userId:number)=>{
+const getUserBookings = async (userId: number) => {
 
-    const result = await pool.query(`
-          SELECT
-            bookings.id,
+    const bookingResult = await pool.query(`
+          SELECT bookings.id,
             bookings.tickets_booked,
             bookings.total_price,
             bookings.status,
             bookings.created_at,
-
             events.id AS event_id,
             events.title,
             events.date,
             events.location
 
-        FROM bookings
-
-        JOIN events
+        FROM bookings JOIN events
         ON bookings.event_id = events.id
-
         WHERE bookings.attendee_id = $1
-
         ORDER BY bookings.created_at DESC
     `, [userId])
 
-}
+    const result = bookingResult.rows.map((booking) => {
+        return {
+            id: booking.id,
+            event: {
+                id: booking.event_id,
+                title: booking.title,
+                date: booking.date,
+                location: booking.location
+            },
+            tickets_booked: booking.tickets_booked,
+            total_price: booking.total_price,
+            status: booking.status,
+            created_at: booking.created_at,
+        }
 
+    })
+
+    return result
+}
 export const bookingService = {
     bookEvent,
     getUserBookings

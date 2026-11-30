@@ -26,7 +26,7 @@ const createTableQuery = `
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
       );
 
-     CREATE TABLE bookings (
+     CREATE TABLE IF NOT EXISTS bookings (
      id SERIAL PRIMARY KEY,
      event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
      attendee_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
