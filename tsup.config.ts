@@ -2,10 +2,7 @@ import { defineConfig } from "tsup";
 
 
 export default defineConfig({
-  entry: {
-    server: "src/server.ts",
-    app: "src/app.ts"
-  },
+  entry: ["src/server.ts"],
   format: ["esm"], // Keep this as ESM
   target: "esnext",
   outDir: "dist",
