@@ -8,8 +8,8 @@ Built with **Node.js, TypeScript, Express.js, and PostgreSQL**, following a modu
 
 | Resource | URL |
 |---|---|
-| Live API | https://event-and-ticket-booking-platform-6.vercel.app/ |
-| API Base URL | `https://event-and-ticket-booking-platform-8uwppiio6-mahfuzcodes-6140.vercel.app/api/v1` |
+| Live API | https://event-and-ticket-booking-platform-6.vercel.app |
+| API Base URL | `https://event-and-ticket-booking-platform-6.vercel.app/api/v1` |
 | GitHub Repository | https://github.com/MAHFUZh129/eventHive-server |
 | Interview Video | `YOUR_PUBLIC_VIDEO_URL` |
 
