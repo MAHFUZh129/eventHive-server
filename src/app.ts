@@ -15,14 +15,13 @@ app.use('/api/v1/auth', authRoute)
 app.use('/api/v1/events', eventRoute)
 app.use('/api/v1/bookings', bookingRoute)
 
+app.get('/', (req, res) => {
+  res.send('Hello World!')
+})
 
 //* Error Handler
 app.use(globalErrorHandler)
 
-
-app.get('/', (req, res) => {
-  res.send('Hello World!')
-})
 
 
 export default app

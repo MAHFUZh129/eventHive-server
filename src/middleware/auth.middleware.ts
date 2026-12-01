@@ -34,10 +34,7 @@ const auth = (...roles: string[]) => {
             if (roles.length > 0 && !roles.includes(currentUser.role)) {
                 throw new AppError(403, "You do not have permission to create");
             }
-            req.user = {
-                id: currentUser.id,
-                role: currentUser.role
-            }
+            req.user = decoded
 
             next()
 
