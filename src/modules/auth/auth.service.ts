@@ -11,13 +11,33 @@ const signUp = async (payLoad: IUser) => {
 
     const { name, email, password, role } = payLoad
 
+
+
     if (!name || name.trim() === '') {
         throw new AppError(400, 'Name is required');
     }
 
     if (!email || email.trim() === '') {
-        throw new AppError(400, 'Email is A must')
+
+        throw new AppError(400, 'Email is required');
     }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    
+
+    if (!emailRegex.test(email)) {
+        throw new AppError(400, 'Invalid email address');
+    }
+
+    if (!password || password.trim() === '') {
+        throw new AppError(400, 'Password is required');
+    }
+
+    if (role && !['attendee', 'organizer'].includes(role)) {
+        throw new AppError(400, 'Role must be attendee or organizer');
+    }
+
 
     const existingUser = await pool.query(`
         SELECT * FROM users
@@ -42,32 +62,16 @@ const signUp = async (payLoad: IUser) => {
     return result.rows[0]
 }
 
-const signIn = async (payLoad: { name: string, email: string, password: string, role: string }) => {
+const signIn = async (payLoad: { email: string, password: string }) => {
 
-    const { name, email, password, role } = payLoad;
-
-    if (!name || name.trim() === '') {
-        throw new AppError(400, 'Name is required');
-    }
+    const { email, password } = payLoad
 
     if (!email || email.trim() === '') {
         throw new AppError(400, 'Email are required');
-
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegex.test(email)) {
-        throw new AppError(400, 'Invalid email addresss');
     }
 
     if (!password || password.trim() === '') {
         throw new AppError(400, "Password are required");
-    }
-
-    if (role && !['attendee', 'organizer'].includes(role)) {
-        
-        throw new AppError(400, 'Role must be attendee or organizer');
     }
 
     const user = await pool.query(`
@@ -95,8 +99,8 @@ const signIn = async (payLoad: { name: string, email: string, password: string, 
     const token = jwt.sign(jwtPayload, config.jwtSecret, { expiresIn: config.jwtExpiresIn })
 
     delete user.rows[0].password
-
-    return { token, user: { id: user.rows[0].id, name: user.rows[0].name, email: user.rows[0].email, role: user.rows[0].role } }
+    
+    return {token, user:{id:user.rows[0].id,name:user.rows[0].name,email:user.rows[0].email,role:user.rows[0].role}  }
 
 }
 
