@@ -7,13 +7,14 @@ import pool from "../config/db";
 const auth = (...roles: string[]) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
-            // console.log('From Auth',req.headers.authorization);
             const authHeaders = req.headers.authorization
             const token = authHeaders?.startsWith("Bearer ") ? authHeaders.split(' ')[1] : authHeaders
 
             if (!token) {
-                throw new AppError(401, "Token is required")
+                throw new AppError(401, "Invalid token")
             }
+
+
 
             const decoded = jwt.verify(token, config.jwtSecret) as JwtPayload
 
@@ -33,8 +34,10 @@ const auth = (...roles: string[]) => {
             if (roles.length > 0 && !roles.includes(currentUser.role)) {
                 throw new AppError(403, "You do not have permission to create");
             }
-
-            req.user=decoded
+            req.user = {
+                id: currentUser.id,
+                role: currentUser.role
+            }
 
             next()
 

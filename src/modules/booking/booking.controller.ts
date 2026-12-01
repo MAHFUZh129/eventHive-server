@@ -3,20 +3,20 @@ import { bookingService } from "./booking.service"
 
 const bookEvent = async (req: Request, res: Response) => {
 
-    const userId= req.user?.id
+    const userId= req.user!.id
     
     const result = await bookingService.bookEvent(req.body,userId)
 
     res.status(201).json({
         success: true,
-        message: "Tickets booked successfull",
+        message: "Tickets booked successfully",
         data: result,
     })
 }
 
 const getUserBookings = async (req: Request, res: Response) => {
 
-    const result = await bookingService.getUserBookings(req.user?.id)
+    const result = await bookingService.getUserBookings(req.user!.id)
 
     res.status(200).json({
         success: true,
@@ -28,7 +28,7 @@ const getUserBookings = async (req: Request, res: Response) => {
 const cancelOwnBooking = async (req: Request, res: Response) => {
 
     const id = Number(req.params.id)
-    const result = await bookingService.cancelOwnBooking(id,req.user?.id)
+    const result = await bookingService.cancelOwnBooking(id,req.user!.id)
 
     res.status(200).json({
         success: true,

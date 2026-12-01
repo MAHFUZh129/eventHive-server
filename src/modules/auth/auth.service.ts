@@ -7,11 +7,7 @@ import config from "../../config/env";
 
 const signUp = async (payLoad: IUser) => {
 
-    // console.log('From Service',payLoad);
-    // TODO 1.Request Validation
-    // TODO 2.Duplicate Email Check
-    // TODO 3.Password Hashing
-    // TODO 4.Create User
+
 
     const { name, email, password, role } = payLoad
 
@@ -48,7 +44,6 @@ const signUp = async (payLoad: IUser) => {
 
 const signIn = async (payLoad: { email: string, password: string }) => {
 
-    // console.log('From Service', payLoad);
     const { email, password } = payLoad
 
     if (!email || email.trim() === '') {
@@ -64,7 +59,6 @@ const signIn = async (payLoad: { email: string, password: string }) => {
         WHERE email= $1
         `, [email])
 
-    // console.log('From Service', user);
 
     if (user.rows.length === 0) {
         throw new AppError(401, 'Invalid email or password')
@@ -82,10 +76,11 @@ const signIn = async (payLoad: { email: string, password: string }) => {
         role: user.rows[0].role
     }
 
-    const accessToken = jwt.sign(jwtPayload, config.jwtSecret, { expiresIn: '1d' })
+    const token = jwt.sign(jwtPayload, config.jwtSecret, { expiresIn: config.jwtExpiresIn })
 
     delete user.rows[0].password
-    return { accessToken, user: user.rows[0] }
+    
+    return {token, user:{id:user.rows[0].id,name:user.rows[0].name,email:user.rows[0].email,role:user.rows[0].role}  }
 
 }
 

@@ -56,6 +56,11 @@ const getSingleEvent = async (id: number) => {
 
     const event = result.rows[0]
 
+    if (!event) {
+        throw new AppError(404, "Event Not Found")
+    }
+
+
     const { organizer_user_id, organizer_name, organizer_email, created_at, updated_at, ...eventData } = event
 
 
@@ -164,9 +169,48 @@ const updateEvent = async (id: number, payLoad: any, userId: number) => {
 
 }
 
+
+const deleteEvent = async (id: number, userId: number) => {
+
+    const result = await pool.query(`
+    SELECT * FROM events
+    WHERE id = $1
+`, [id])
+
+    if (result.rows.length === 0) {
+        throw new AppError(404, "Event Not Found")
+    }
+
+    const event = result.rows[0]
+
+    if (event.organizer_id !== userId) {
+        throw new AppError(403, "You are not the owner of this event")
+    }
+
+    const bookingResult = await pool.query(`
+    SELECT * FROM bookings
+    WHERE event_id = $1
+    AND status = 'confirmed'
+`, [id])
+
+    if (bookingResult.rows.length > 0) {
+        throw new AppError(400, "Cannot delete event with confirmed bookings")
+    }
+
+    const eventDelete = await pool.query(`
+    DELETE FROM events
+    WHERE id = $1
+`, [id])
+
+    return null
+
+}
+
+
 export const eventService = {
     createEvent,
     getAllEvent,
     getSingleEvent,
-    updateEvent
+    updateEvent,
+    deleteEvent
 }

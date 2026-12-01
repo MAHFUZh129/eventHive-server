@@ -20,8 +20,9 @@ app.use('/api/v1/bookings', bookingRoute)
 app.use(globalErrorHandler)
 
 
-// app.get('/', (req, res) => {
-//   res.send('Hello World!')
-// })
+app.get('/', (req, res) => {
+  res.send('Hello World!')
+})
+
 
 export default app
