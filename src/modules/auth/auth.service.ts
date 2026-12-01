@@ -24,7 +24,7 @@ const signUp = async (payLoad: IUser) => {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    
+
 
     if (!emailRegex.test(email)) {
         throw new AppError(400, 'Invalid email address');
@@ -66,12 +66,26 @@ const signIn = async (payLoad: { email: string, password: string }) => {
 
     const { email, password } = payLoad
 
-    if (!email || email.trim() === '') {
-        throw new AppError(400, 'Email are required');
+    // if (!email || email.trim() === '') {
+    //     throw new AppError(400, 'Email are required');
+    // }
+
+    // if (!password || password.trim() === '') {
+    //     throw new AppError(400, "Password are required");
+    // }
+
+     if (!email || email.trim() === '') {
+        throw new AppError(400, 'Email is required');
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email.trim())) {
+        throw new AppError(400, 'Invalid emaail address');
     }
 
     if (!password || password.trim() === '') {
-        throw new AppError(400, "Password are required");
+        throw new AppError(400, 'Password is required');
     }
 
     const user = await pool.query(`
