@@ -11,7 +11,7 @@ Built with **Node.js, TypeScript, Express.js, and PostgreSQL**, following a modu
 | Live API | https://event-and-ticket-booking-platform-6.vercel.app |
 | API Base URL | `https://event-and-ticket-booking-platform-6.vercel.app/api/v1` |
 | GitHub Repository | https://github.com/MAHFUZh129/eventHive-server |
-| Interview Video | `YOUR_PUBLIC_VIDEO_URL` |
+| Interview Video | https://drive.google.com/drive/folders/12Goq139iDlwaO-gv9L6muqEIWTgFyD3t?usp=drive_link |
 
 ## ✨ Features
 
