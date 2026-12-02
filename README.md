@@ -541,11 +541,8 @@ Database constraints include:
 
 1. JWT Authentication Flow
 2. Role-Based Authorization
-3. SQL Injection & Parameterized Queries
-4. Database Connection Pooling
-5. Centralized Error Handling
 
-**Video Link:** `YOUR_PUBLIC_VIDEO_URL`
+**Video Link:** https://drive.google.com/drive/folders/12Goq139iDlwaO-gv9L6muqEIWTgFyD3t?usp=drive_link
 
 ## 🚀 Deployment
 
